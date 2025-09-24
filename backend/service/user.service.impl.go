@@ -35,7 +35,10 @@ func (u *UserServiceImpl) Login(req request.LoginUserRequest) (string, error) {
 // NOTE: Register implements UserService
 func (u *UserServiceImpl) Register(req request.RegisterUserRequest) (string, error) {
 	hash, _ := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
-	user := models.User{Username: req.Username, Email: req.Email, Password: string(hash)}
+	if err := u.Validate.Struct(req); err != nil {
+		return "", err
+	}
+	user := models.User{FirstName: req.FirstName, MiddleName: req.MiddleName, LastName: req.LastName, MaternalName: req.MaternalName, Username: req.Username, Email: req.Email, Password: string(hash), RoleId: req.RoleId}
 	if err := u.UserRepository.Create(&user); err != nil {
 		return "", err
 	}
@@ -48,9 +51,14 @@ func (u *UserServiceImpl) Update(userId uint, req request.RegisterUserRequest) e
 	if err != nil {
 		return err
 	}
+	user.FirstName = req.FirstName
+	user.MiddleName = req.MiddleName
+	user.LastName = req.LastName
+	user.MaternalName = req.MaternalName
 	user.Username = req.Username
 	user.Email = req.Email
 	user.Password = req.Password
+	user.RoleId = req.RoleId
 	return u.UserRepository.Update(user)
 }
 
@@ -64,11 +72,11 @@ func (u *UserServiceImpl) Delete(userId uint) error {
 }
 
 // NOTE: FindAll user implements UserService
-func (a *UserServiceImpl) FindAll() ([]models.User, error) {
-	return a.UserRepository.FindAll()
+func (u *UserServiceImpl) FindAll() ([]models.User, error) {
+	return u.UserRepository.FindAll()
 }
 
 // NOTE: FindUsername user implements UserService
-func (a *UserServiceImpl) FindUsername(Username string) (*models.User, error) {
-	return a.UserRepository.FindByUsername(Username)
+func (u *UserServiceImpl) FindUsername(Username string) (*models.User, error) {
+	return u.UserRepository.FindByUsername(Username)
 }

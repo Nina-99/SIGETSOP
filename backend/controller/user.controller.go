@@ -20,7 +20,7 @@ func NewUserController(service service.UserService) *UserController {
 
 // NOTE: function of login
 // funcion de Inicio de Sesion
-func (controller *UserController) Login(ctx *gin.Context) {
+func (u *UserController) Login(ctx *gin.Context) {
 	var req request.LoginUserRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, response.Response{
@@ -30,7 +30,7 @@ func (controller *UserController) Login(ctx *gin.Context) {
 		})
 		return
 	}
-	token, err := controller.userService.Login(req)
+	token, err := u.userService.Login(req)
 	if err != nil {
 		ctx.JSON(http.StatusUnauthorized, response.Response{
 			Status:  "Error",
@@ -48,7 +48,7 @@ func (controller *UserController) Login(ctx *gin.Context) {
 
 // NOTE: Function of user register
 // Funcion de registro de usuario
-func (controller *UserController) Register(ctx *gin.Context) {
+func (u *UserController) Register(ctx *gin.Context) {
 	var req request.RegisterUserRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, response.Response{
@@ -58,7 +58,7 @@ func (controller *UserController) Register(ctx *gin.Context) {
 		})
 		return
 	}
-	token, err := controller.userService.Register(req)
+	token, err := u.userService.Register(req)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, response.Response{
 			Status:  "Error",
@@ -76,12 +76,12 @@ func (controller *UserController) Register(ctx *gin.Context) {
 
 // NOTE: Function of find all user
 // Funcion de busqueda de todos los usuarios
-func (controller *UserController) FindAll(ctx *gin.Context) {
-	users, err := controller.userService.FindAll()
+func (u *UserController) FindAll(ctx *gin.Context) {
+	users, err := u.userService.FindAll()
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, response.Response{
 			Status:  "Error",
-			Message: "Failed to retrieve roles",
+			Message: "Failed to retrieve users",
 			Data:    err.Error(),
 		})
 		return
@@ -93,20 +93,20 @@ func (controller *UserController) FindAll(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, response.Response{
 		Status:  "Success",
-		Message: "Roles retrieved successfully",
+		Message: "Users retrieved successfully",
 		Data:    res,
 	})
 }
 
 // NOTE: Function of updated user data
 // Funcion de actualizacion de datos del usuario
-func (controller *UserController) Update(ctx *gin.Context) {
+func (u *UserController) Update(ctx *gin.Context) {
 	idParam := ctx.Param("id")
 	userId, err := strconv.Atoi(idParam)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, response.Response{
 			Status:  "Error",
-			Message: "Invalid role Id",
+			Message: "Invalid user Id",
 			Data:    nil,
 		})
 
@@ -121,54 +121,54 @@ func (controller *UserController) Update(ctx *gin.Context) {
 		})
 		return
 	}
-	if err := controller.userService.Update(uint(userId), req); err != nil {
+	if err := u.userService.Update(uint(userId), req); err != nil {
 		ctx.JSON(http.StatusInternalServerError, response.Response{
 			Status:  "Error",
-			Message: "Failed to update role",
+			Message: "Failed to update user",
 			Data:    err.Error(),
 		})
 		return
 	}
 	ctx.JSON(http.StatusOK, response.Response{
 		Status:  "Success",
-		Message: "Role updated successfully",
+		Message: "User updated successfully",
 		Data:    nil,
 	})
 }
 
 // NOTE: Function of user deleted
 // Funcion de eliminacion de usuario
-func (controller *UserController) Delete(ctx *gin.Context) {
+func (u *UserController) Delete(ctx *gin.Context) {
 	idParam := ctx.Param("id")
 	userId, err := strconv.Atoi(idParam)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, response.Response{
 			Status:  "Error",
-			Message: "Invalid role ID",
+			Message: "Invalid user ID",
 			Data:    nil,
 		})
 		return
 	}
-	if err := controller.userService.Delete(uint(userId)); err != nil {
+	if err := u.userService.Delete(uint(userId)); err != nil {
 		ctx.JSON(http.StatusInternalServerError, response.Response{
 			Status:  "Error",
-			Message: "Failed to delete role",
+			Message: "Failed to delete user",
 			Data:    err.Error(),
 		})
 		return
 	}
 	ctx.JSON(http.StatusOK, response.Response{
 		Status:  "Success",
-		Message: "Role deleted successfully",
+		Message: "User deleted successfully",
 		Data:    nil,
 	})
 }
 
 // NOTE: Function find for user by email
 // Funcion de busqueda de usuarios por email
-func (controller *UserController) GetUserByUsername(ctx *gin.Context) {
+func (u *UserController) GetUserByUsername(ctx *gin.Context) {
 	username := ctx.Param("username")
-	user, err := controller.userService.FindUsername(username)
+	user, err := u.userService.FindUsername(username)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, response.Response{
 			Status:  "Error",

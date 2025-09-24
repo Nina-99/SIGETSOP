@@ -24,10 +24,16 @@ func ConnectDB() {
 	fmt.Println("Connected Successfully to the DataBase")
 
 	if err := db.AutoMigrate(&models.User{}); err != nil {
-		log.Fatal("Falied to Migrate of Table", err)
+		log.Fatal("Falied to Migrate of Table User", err)
 	}
 	if err := db.AutoMigrate(&models.Role{}); err != nil {
-		log.Fatal("Falied to Migrate of Table", err)
+		log.Fatal("Falied to Migrate of Table Role", err)
+	}
+	if err := db.AutoMigrate(&models.Ranks{}); err != nil {
+		log.Fatal("Falied to Migrate of Table Ranks", err)
+	}
+	if err := db.AutoMigrate(&models.PolicePersonnel{}); err != nil {
+		log.Fatal("Falied to Migrate of Table PolicePersonnel", err)
 	}
 	DB = db
 }

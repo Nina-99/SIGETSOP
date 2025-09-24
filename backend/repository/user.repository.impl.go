@@ -27,7 +27,7 @@ func (u *UserRepositoryImpl) FindById(userId uint) (*models.User, error) {
 	return &user, err
 }
 
-// NOTE: FindByEmail implements UsersRepository
+// NOTE: FindByUsername implements UsersRepository
 func (u *UserRepositoryImpl) FindByUsername(username string) (*models.User, error) {
 	var user models.User
 	err := u.db.Where("username = ?", username).First(&user).Error
